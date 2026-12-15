@@ -2,3 +2,23 @@
 
 A small flashcard app using Leitner boxes: PRD, tickets, tests, GitHub, Vercel and Supabase.
 Tools: Node JS , NEXT JS.
+
+## Setup
+
+1. `npm install`
+2. In your Supabase project, open the SQL editor and run `supabase/migrations/0001_init.sql`.
+   It creates the `decks` and `cards` tables with Row Level Security on and no policies,
+   so only the server can reach the data.
+3. Copy `.env.example` to `.env.local` and fill in `SUPABASE_URL` and `SUPABASE_SECRET_KEY`
+   (Supabase → Project Settings → API keys). Never commit `.env.local`.
+4. `npm run dev` and open http://localhost:3000.
+
+## Commands
+
+`npm run dev` · `npm test` · `npm run lint` · `npm run build` · `npm run typecheck`
+
+## Security note
+
+`SUPABASE_SECRET_KEY` is used only in server code (`lib/supabase/server.ts` imports
+`server-only`, so a client component importing it fails the build).
+The app has no login: once deck and card editing ship, anyone with the URL can create and delete them. This is accepted for the MVP.
