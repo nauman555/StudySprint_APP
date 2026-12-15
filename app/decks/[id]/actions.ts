@@ -1,7 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { createCard, deleteCard } from "@/lib/cards";
+import { createCard, deleteCard, moveCardToNextBox } from "@/lib/cards";
 import { DeckNotFoundError } from "@/lib/decks";
 import { validateCardInput, type CardInput } from "@/lib/validation";
 
@@ -42,4 +42,10 @@ export async function deleteCardAction(formData: FormData): Promise<void> {
   if (typeof id !== "string" || id === "") return;
   await deleteCard(id);
   refresh();
+}
+
+// Saves the card's new box. No refresh: the study order stays fixed for the session.
+export async function answerCardAction(cardId: string, correct: boolean): Promise<void> {
+  if (typeof cardId !== "string" || typeof correct !== "boolean") return;
+  await moveCardToNextBox(cardId, correct);
 }

@@ -17,8 +17,9 @@ The app is deployed on Vercel (project `studysprintapp`, team FDE_NA), linked to
 ## Setup
 
 1. `npm install`
-2. In your Supabase project, open the SQL editor and run `supabase/migrations/0001_init.sql`.
-   It creates the `decks` and `cards` tables with Row Level Security on and no policies,
+2. In your Supabase project, open the SQL editor and run each file in `supabase/migrations/`
+   in order (`0001_init.sql` first).
+   `0001` creates the `decks` and `cards` tables with Row Level Security on and no policies,
    so only the server can reach the data.
 3. Copy `.env.example` to `.env.local` and fill in `SUPABASE_URL` and `SUPABASE_SECRET_KEY`
    (Supabase → Project Settings → API keys). Never commit `.env.local`.
@@ -32,4 +33,5 @@ The app is deployed on Vercel (project `studysprintapp`, team FDE_NA), linked to
 
 `SUPABASE_SECRET_KEY` is used only in server code (`lib/supabase/server.ts` imports
 `server-only`, so a client component importing it fails the build).
-The app has no login: once deck and card editing ship, anyone with the URL can create and delete them. This is accepted for the MVP.
+The app has no login: it is one shared space, so anyone with the URL can create and delete
+decks and cards, and study (which changes card boxes). This is accepted for the MVP.
