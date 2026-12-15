@@ -21,3 +21,31 @@ export function validateDeckInput(input: {
   }
   return { ok: true, value: { name } };
 }
+
+export type CardInput = { front: string; back: string };
+
+export const CARD_TEXT_MAX = 200;
+
+const clean = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+
+function cardFieldError(label: string, value: string): string | undefined {
+  if (value === "") return `${label} is required`;
+  if (value.length > CARD_TEXT_MAX) {
+    return `${label} must be ${CARD_TEXT_MAX} characters or fewer`;
+  }
+  return undefined;
+}
+
+export function validateCardInput(input: {
+  front: unknown;
+  back: unknown;
+}): ValidationResult<CardInput> {
+  const value = { front: clean(input.front), back: clean(input.back) };
+  const errors: Partial<Record<keyof CardInput, string>> = {};
+  const frontError = cardFieldError("Front", value.front);
+  const backError = cardFieldError("Back", value.back);
+  if (frontError) errors.front = frontError;
+  if (backError) errors.back = backError;
+  if (frontError || backError) return { ok: false, errors };
+  return { ok: true, value };
+}
