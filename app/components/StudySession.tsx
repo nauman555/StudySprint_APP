@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { answerCardAction } from "@/app/decks/[id]/actions";
+import BoxMeter from "@/app/components/BoxMeter";
+import FlipCard from "@/app/components/FlipCard";
+import { panel, primaryButton, secondaryButton } from "@/app/components/styles";
 import type { Card } from "@/lib/cards";
 
 export type SessionCard = Omit<Card, "created_at">;
-
-const buttonClass = "rounded-md px-4 py-2 disabled:opacity-50";
 
 // One pass through the cards in the given order. Progress lives only here.
 export default function StudySession({
@@ -24,14 +25,24 @@ export default function StudySession({
   const [correctCount, setCorrectCount] = useState(0);
   const [saveError, setSaveError] = useState(false);
   const [saving, startSaving] = useTransition();
+  const gotItRef = useRef<HTMLButtonElement>(null);
+  const showAnswerRef = useRef<HTMLButtonElement>(null);
+  const backRef = useRef<HTMLAnchorElement>(null);
+
+  // Keep keyboard focus on the next thing to press. Nothing is focused on the
+  // first card, so the page doesn't jump on load.
+  useEffect(() => {
+    if (revealed) gotItRef.current?.focus();
+    else if (index > 0) (showAnswerRef.current ?? backRef.current)?.focus();
+  }, [revealed, index]);
 
   if (index >= cards.length) {
     return (
-      <div className="space-y-4">
-        <p className="text-xl">
+      <div className={`${panel} p-8 text-center`}>
+        <p className="mb-6 text-[28px] leading-snug font-semibold">
           You got {correctCount} of {cards.length} right
         </p>
-        <Link href={deckHref} className="underline">
+        <Link ref={backRef} href={deckHref} className={primaryButton}>
           Back to the deck
         </Link>
       </div>
@@ -56,48 +67,49 @@ export default function StudySession({
   }
 
   return (
-    <div className="space-y-4">
-      <p className="text-sm text-zinc-500">
-        Card {index + 1} of {cards.length} · Box {card.box}
+    <div className="space-y-5">
+      <p className="text-center text-sm text-muted">
+        Card {index + 1} of {cards.length}
       </p>
-      <div className="rounded-lg border border-zinc-200 p-6 dark:border-zinc-800">
-        <p className="text-2xl break-words">{card.front}</p>
-        {revealed && (
-          <p className="mt-4 border-t border-zinc-200 pt-4 text-xl break-words text-zinc-600 dark:border-zinc-800 dark:text-zinc-400">
-            {card.back}
-          </p>
-        )}
-      </div>
+      <FlipCard
+        key={card.id}
+        front={card.front}
+        back={card.back}
+        flipped={revealed}
+        header={<BoxMeter box={card.box} />}
+      />
       {!revealed ? (
         <button
+          ref={showAnswerRef}
           type="button"
           onClick={() => setRevealed(true)}
-          className={`${buttonClass} bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900`}
+          className={`${primaryButton} w-full`}
         >
           Show answer
         </button>
       ) : (
-        <div className="flex gap-2">
-          <button
-            type="button"
-            disabled={saving}
-            onClick={() => answer(true)}
-            className={`${buttonClass} bg-green-700 text-white`}
-          >
-            Got it
-          </button>
+        <div className="grid grid-cols-2 gap-3">
           <button
             type="button"
             disabled={saving}
             onClick={() => answer(false)}
-            className={`${buttonClass} bg-red-700 text-white`}
+            className={secondaryButton}
           >
             Missed it
+          </button>
+          <button
+            ref={gotItRef}
+            type="button"
+            disabled={saving}
+            onClick={() => answer(true)}
+            className={primaryButton}
+          >
+            Got it
           </button>
         </div>
       )}
       {saveError && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-center text-sm text-danger">
           Could not save your answer. Please try again.
         </p>
       )}

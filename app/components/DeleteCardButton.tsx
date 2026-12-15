@@ -1,6 +1,7 @@
 "use client";
 
 import { deleteCardAction } from "@/app/decks/[id]/actions";
+import { dangerLink } from "@/app/components/styles";
 
 export default function DeleteCardButton({ id, front }: { id: string; front: string }) {
   return (
@@ -16,7 +17,7 @@ export default function DeleteCardButton({ id, front }: { id: string; front: str
       <button
         type="submit"
         aria-label={`Delete card ${front}`}
-        className="text-sm text-red-600 hover:underline"
+        className={dangerLink}
       >
         Delete
       </button>

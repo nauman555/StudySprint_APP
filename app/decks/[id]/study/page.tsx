@@ -2,14 +2,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import StudySession from "@/app/components/StudySession";
+import { backLink, pageShell, panel, primaryButton } from "@/app/components/styles";
 import { listCards } from "@/lib/cards";
 import { getDeck } from "@/lib/decks";
 import { orderForStudy } from "@/lib/leitner";
 
 export default function StudyPage({ params }: PageProps<"/decks/[id]/study">) {
   return (
-    <main className="mx-auto w-full max-w-2xl px-6 py-12">
-      <Suspense fallback={<p className="text-zinc-500">Loading cards…</p>}>
+    <main className={pageShell}>
+      <Suspense fallback={<p className="text-muted">Loading cards…</p>}>
         <Study params={params} />
       </Suspense>
     </main>
@@ -31,17 +32,19 @@ async function Study({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <>
-      <Link href={deckHref} className="text-sm text-zinc-500 hover:underline">
-        ← Back to {deck.name}
+      <Link href={deckHref} className={backLink}>
+        ← {deck.name}
       </Link>
-      <h1 className="mt-4 mb-8 text-3xl font-semibold">Study: {deck.name}</h1>
+      <h1 className="mt-3 mb-6 text-[28px] leading-tight font-semibold wrap-anywhere">
+        Study: {deck.name}
+      </h1>
       {cards.length === 0 ? (
-        <p>
-          Add some cards first.{" "}
-          <Link href={deckHref} className="underline">
+        <div className={`${panel} p-8 text-center`}>
+          <p className="mb-6 text-xl">Add some cards first</p>
+          <Link href={deckHref} className={primaryButton}>
             Back to the deck
           </Link>
-        </p>
+        </div>
       ) : (
         <StudySession cards={cards} deckHref={deckHref} />
       )}

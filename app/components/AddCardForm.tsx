@@ -2,9 +2,7 @@
 
 import { useActionState } from "react";
 import { addCardAction, type AddCardState } from "@/app/decks/[id]/actions";
-
-const inputClass =
-  "w-full rounded-md border border-zinc-300 px-3 py-2 dark:border-zinc-700 dark:bg-zinc-900";
+import { fieldError, fieldLabel, panel, primaryButton, textInput } from "@/app/components/styles";
 
 export default function AddCardForm({ deckId }: { deckId: string }) {
   const [state, formAction, pending] = useActionState<AddCardState, FormData>(
@@ -15,7 +13,12 @@ export default function AddCardForm({ deckId }: { deckId: string }) {
   const key = `${state.savedCount ?? 0}:${state.values?.front ?? ""}:${state.values?.back ?? ""}`;
 
   return (
-    <form action={formAction} className="mb-8 space-y-3" noValidate>
+    <form
+      action={formAction}
+      className={`${panel} mb-10 space-y-4 p-5`}
+      noValidate
+    >
+      <h2 className="text-xl font-semibold">Add a card</h2>
       <input type="hidden" name="deckId" value={deckId} />
       <Field
         name="front"
@@ -34,14 +37,14 @@ export default function AddCardForm({ deckId }: { deckId: string }) {
         fieldKey={key}
       />
       {state.formError && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-danger">
           {state.formError}
         </p>
       )}
       <button
         type="submit"
         disabled={pending}
-        className="rounded-md bg-zinc-900 px-4 py-2 text-white disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900"
+        className={primaryButton}
       >
         {pending ? "Adding…" : "Add card"}
       </button>
@@ -61,7 +64,7 @@ function Field(props: {
   const errorId = `${id}-error`;
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block text-sm font-medium">
+      <label htmlFor={id} className={fieldLabel}>
         {props.label}
       </label>
       <input
@@ -72,10 +75,10 @@ function Field(props: {
         placeholder={props.placeholder}
         aria-invalid={props.error ? true : undefined}
         aria-describedby={props.error ? errorId : undefined}
-        className={inputClass}
+        className={textInput}
       />
       {props.error && (
-        <p id={errorId} role="alert" className="mt-1 text-sm text-red-600">
+        <p id={errorId} role="alert" className={fieldError}>
           {props.error}
         </p>
       )}
