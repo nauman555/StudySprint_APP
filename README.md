@@ -3,6 +3,17 @@
 A small flashcard app using Leitner boxes: PRD, tickets, tests, GitHub, Vercel and Supabase.
 Tools: Node JS , NEXT JS.
 
+**Live app:** https://studysprintapp.vercel.app
+
+## Deployment
+
+The app is deployed on Vercel (project `studysprintapp`, team FDE_NA), linked to this GitHub repo.
+
+- Every push to `main` redeploys production automatically. Other branches get preview deployments.
+- For deployments, `SUPABASE_URL` and `SUPABASE_SECRET_KEY` are set in Vercel → Settings → Environment
+  Variables (Production and Preview), never in the repo. After changing them, redeploy.
+- `vercel.json` pins the framework preset to Next.js.
+
 ## Setup
 
 1. `npm install`
