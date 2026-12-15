@@ -1,10 +1,10 @@
-import { countByBox } from "@/lib/boxes";
+import { barHeights, countByBox } from "@/lib/boxes";
 import { MAX_BOX } from "@/lib/leitner";
 
 // How many of the deck's cards sit in each Leitner box.
 export default function BoxStrip({ cards }: { cards: { box: number }[] }) {
   const counts = countByBox(cards);
-  const largest = Math.max(1, ...counts);
+  const heights = barHeights(counts);
   return (
     <section aria-labelledby="box-strip-title" className="mb-10">
       <h2 id="box-strip-title" className="mb-3 text-sm font-semibold text-muted">
@@ -20,7 +20,7 @@ export default function BoxStrip({ cards }: { cards: { box: number }[] }) {
               <div
                 aria-hidden="true"
                 className="w-full rounded-md bg-accent"
-                style={{ height: `${(count / largest) * 100}%` }}
+                style={{ height: `${heights[i]}%` }}
               />
             </div>
             <span className="text-sm font-semibold">

@@ -2,13 +2,22 @@
 
 import { deleteDeckAction } from "@/app/actions";
 import { dangerLink } from "@/app/components/styles";
+import { deleteDeckPrompt } from "@/lib/format";
 
-export default function DeleteDeckButton({ id, name }: { id: string; name: string }) {
+export default function DeleteDeckButton({
+  id,
+  name,
+  cardCount,
+}: {
+  id: string;
+  name: string;
+  cardCount: number;
+}) {
   return (
     <form
       action={deleteDeckAction}
       onSubmit={(event) => {
-        if (!confirm(`Delete deck "${name}"? Its cards will be deleted too.`)) {
+        if (!confirm(deleteDeckPrompt(name, cardCount))) {
           event.preventDefault();
         }
       }}

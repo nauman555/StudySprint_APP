@@ -1,5 +1,6 @@
 import "server-only";
 import { connection } from "next/server";
+import { countByBox, type BoxCounts } from "@/lib/boxes";
 import { getSupabase } from "@/lib/supabase/server";
 
 export type Deck = { id: string; name: string };
@@ -22,21 +23,23 @@ export type DeckSummary = {
   name: string;
   created_at: string;
   cardCount: number;
+  boxCounts: BoxCounts;
 };
 
-type DeckRow = Omit<DeckSummary, "cardCount"> & { cards: { count: number }[] };
+type DeckRow = Pick<DeckSummary, "id" | "name" | "created_at"> & { cards: { box: number }[] };
 
 export async function listDecks(): Promise<DeckSummary[]> {
   await connection(); // always read fresh data at request time
   const { data, error } = await getSupabase()
     .from("decks")
-    .select("id, name, created_at, cards(count)")
+    .select("id, name, created_at, cards(box)")
     .order("created_at", { ascending: false })
     .returns<DeckRow[]>();
   if (error) throw new Error(`Could not load decks: ${error.message}`);
   return data.map(({ cards, ...deck }) => ({
     ...deck,
-    cardCount: cards[0]?.count ?? 0,
+    cardCount: cards.length,
+    boxCounts: countByBox(cards),
   }));
 }
 

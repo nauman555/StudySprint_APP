@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import BoxMiniMeter from "@/app/components/BoxMiniMeter";
 import CreateDeckForm from "@/app/components/CreateDeckForm";
 import DeleteDeckButton from "@/app/components/DeleteDeckButton";
 import { pageShell, ruledList } from "@/app/components/styles";
@@ -36,7 +37,8 @@ async function DeckList() {
             {deck.name}
             <span className="text-muted"> · {cardCountLabel(deck.cardCount)}</span>
           </Link>
-          <DeleteDeckButton id={deck.id} name={deck.name} />
+          <BoxMiniMeter counts={deck.boxCounts} />
+          <DeleteDeckButton id={deck.id} name={deck.name} cardCount={deck.cardCount} />
         </li>
       ))}
     </ul>
